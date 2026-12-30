@@ -23,10 +23,11 @@
 
   function extractVideoId(url) {
     const patterns = [
-      /(?:youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/,
-      /(?:youtube\.com\/watch\?.*v=)([A-Za-z0-9_-]{11})(?:[?&/]|$)/,
-      /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/,
-      /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/
+      /(?:youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/i,
+      /(?:youtube\.com\/watch\?.*v=)([A-Za-z0-9_-]{11})(?:[?&/]|$)/i,
+      /(?:youtube\.com\/live\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/i,
+      /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/i,
+      /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})(?:[?&/]|$)/i
     ];
     for (const re of patterns) {
       const m = String(url || '').trim().match(re);
@@ -73,7 +74,6 @@
     const vid = extractVideoId(reqCfg.youtubeUrl);
     const cacheKey = vid ? `${vid}_${reqCfg.mode}_${reqCfg.exam}_${reqCfg.count}` : null;
 
-    // 1. Check Firestore Cloud Cache first (instant 1-sec load)
     if (cacheKey && !reqCfg.manualTranscript && !reqCfg.topicFallback && bridge().getLectureCache) {
       try {
         const cached = await bridge().getLectureCache(cacheKey);
@@ -117,7 +117,6 @@
       uiState.step = 'ready';
       render();
 
-      // Save to Firestore Cloud Cache in background
       if (cacheKey && data.transcriptSource !== 'topic_fallback' && bridge().setLectureCache) {
         bridge().setLectureCache(cacheKey, data).catch(() => {});
       }
