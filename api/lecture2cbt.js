@@ -48,7 +48,6 @@ function smartSampleTranscript(fullText, maxChars = 18000) {
   const text = String(fullText || '').replace(/\s+/g, ' ').trim();
   if (text.length <= maxChars) return text;
 
-  // Priority: teacher-emphasized lines & formulas
   const emphasisRegex = /\b(important|very important|formula|remember|exam|pyq|numerical|question|sawal|answer|law|unit|derived)\b/i;
   const sentences = text.split(/(?<=[.!?।])\s+/);
   const priority = [];
@@ -60,7 +59,6 @@ function smartSampleTranscript(fullText, maxChars = 18000) {
     }
   }
 
-  // Balanced slices from start (40%), middle (35%), end (25% - usually practice Qs)
   const rem = Math.max(4000, maxChars - pLen - 200);
   const startLen = Math.floor(rem * 0.40);
   const midLen = Math.floor(rem * 0.35);
@@ -95,7 +93,6 @@ async function fetchVideoMeta(videoId) {
 }
 
 async function fetchAutoTranscript(videoId) {
-  // 1. Primary: Supadata API (if SUPADATA_API_KEY is set in Vercel — bypasses Vercel IP blocks)
   const supaKey = (process.env.SUPADATA_API_KEY || '').trim();
   if (supaKey) {
     try {
@@ -115,7 +112,6 @@ async function fetchAutoTranscript(videoId) {
     } catch (_) {}
   }
 
-  // 2. Backup: Free youtube-transcript npm package
   try {
     const ytMod = require('youtube-transcript');
     const YoutubeTranscript = ytMod.YoutubeTranscript || ytMod.default || ytMod;
@@ -146,10 +142,20 @@ async function getLiveGeminiModels(apiKey) {
       .filter(m => m && m.name && Array.isArray(m.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes('generateContent') &&
         /gemini/i.test(m.name) &&
-        !/embedding|imagen|aqa|tts|audio|robotics|computer-use|veo|learnlm/i.test(m.name))
+        !/embedding|imagen|image|aqa|tts|audio|robotics|computer-use|veo|learnlm|live|vision/i.test(m.name))
       .map(m => m.name.replace(/^models\//, ''))
-      .sort((a, b) => (/2\.5-flash/i.test(a) ? 1 : /flash/i.test(a) ? 2 : 3) - (/2\.5-flash/i.test(b) ? 1 : /flash/i.test(b) ? 2 : 3));
-    if (valid.length) cachedGeminiModels = valid.slice(0, 4);
+      .sort((a, b) => {
+        const score = n => {
+          if (/gemini-3.*flash/i.test(n) && !/lite/i.test(n)) return 1;
+          if (/gemini-3.*flash/i.test(n)) return 2;
+          if (/gemini-2\.5-flash/i.test(n) && !/lite/i.test(n)) return 3;
+          if (/flash/i.test(n)) return 4;
+          if (/pro/i.test(n)) return 5;
+          return 6;
+        };
+        return score(a) - score(b);
+      });
+    if (valid.length) cachedGeminiModels = valid.slice(0, 6);
     return cachedGeminiModels || [];
   } catch (_) {
     return [];
@@ -166,7 +172,7 @@ async function callAI(systemPrompt, userPrompt) {
   const errors = [];
   if (geminiKey) {
     const live = await getLiveGeminiModels(geminiKey);
-    const models = live.length ? live : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const models = live.length ? live : ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'];
     for (const model of models) {
       try {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -219,7 +225,7 @@ async function callAI(systemPrompt, userPrompt) {
     }
   }
 
-  return { ok: false, status: 502, code: 'AI_UNAVAILABLE', message: errors.slice(0, 3).join(' | ') || 'AI busy, retry.' };
+  return { ok: false, status: 502, code: 'AI_UNAVAILABLE', message: errors.slice(0, 4).join(' | ') || 'AI busy, retry.' };
 }
 
 function normalizeAndShuffle(rawQuestions) {
@@ -245,7 +251,6 @@ function normalizeAndShuffle(rawQuestions) {
     const correctIdx = (typeof item.ans === 'number' && item.ans >= 0 && item.ans < 4) ? item.ans : 0;
     const correctText = opts[correctIdx];
 
-    // Shuffle options so answer isn't always A
     for (let i = opts.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [opts[i], opts[j]] = [opts[j], opts[i]];
