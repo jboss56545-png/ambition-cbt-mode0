@@ -1,7 +1,7 @@
 'use strict';
 
 const RATE_WINDOW_MS = 60 * 1000;
-const RATE_MAX_PER_MIN = 15;
+const RATE_MAX_PER_MIN = 40;
 const rateBuckets = new Map();
 let cachedGeminiModels = null;
 
@@ -45,35 +45,28 @@ function cleanSubtitles(raw) {
     .join(' ');
 }
 
-function smartSampleTranscript(fullText, maxChars = 18000) {
+function splitFullTranscriptIntoChunks(fullText, chunkSize = 12000, overlap = 350) {
   const text = String(fullText || '').replace(/\s+/g, ' ').trim();
-  if (text.length <= maxChars) return text;
+  if (!text) return [];
+  if (text.length <= chunkSize) return [text];
 
-  const emphasisRegex = /\b(important|very important|formula|remember|exam|pyq|numerical|question|sawal|answer|law|unit|derived)\b/i;
-  const sentences = text.split(/(?<=[.!?।])\s+/);
-  const priority = [];
-  let pLen = 0;
-  for (const s of sentences) {
-    if (emphasisRegex.test(s) && pLen < 4500) {
-      priority.push(s);
-      pLen += s.length + 1;
+  const chunks = [];
+  let start = 0;
+  const maxChunks = 25;
+
+  while (start < text.length && chunks.length < maxChunks) {
+    let end = Math.min(start + chunkSize, text.length);
+    if (end < text.length) {
+      const slice = text.slice(start, end);
+      const breakPos = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('? '), slice.lastIndexOf('। '));
+      if (breakPos > chunkSize * 0.6) end = start + breakPos + 1;
     }
+    const piece = text.slice(start, end).trim();
+    if (piece) chunks.push(piece);
+    if (end >= text.length) break;
+    start = Math.max(end - overlap, start + 1000);
   }
-
-  const rem = Math.max(4000, maxChars - pLen - 200);
-  const startLen = Math.floor(rem * 0.40);
-  const midLen = Math.floor(rem * 0.35);
-  const endLen = Math.floor(rem * 0.25);
-
-  const midStart = Math.max(startLen, Math.floor((text.length - midLen) / 2));
-  const endStart = Math.max(midStart + midLen, text.length - endLen);
-
-  return [
-    '[PART 1 - START]: ' + text.slice(0, startLen),
-    '[PART 2 - MIDDLE]: ' + text.slice(midStart, midStart + midLen),
-    '[PART 3 - END / QUESTIONS]: ' + text.slice(endStart),
-    priority.length ? '[HIGHLIGHTED KEY POINTS]: ' + priority.join(' ') : ''
-  ].filter(Boolean).join('\n\n');
+  return chunks;
 }
 
 async function fetchVideoMeta(videoId) {
@@ -106,7 +99,7 @@ async function fetchAutoTranscript(videoId) {
         const content = typeof data.content === 'string'
           ? data.content
           : Array.isArray(data.content) ? data.content.map(c => c.text || '').join(' ') : '';
-        if (content.trim().length > 100) {
+        if (content.trim().length > 80) {
           return { ok: true, source: 'supadata_api', text: content.trim() };
         }
       }
@@ -120,7 +113,7 @@ async function fetchAutoTranscript(videoId) {
       const items = await YoutubeTranscript.fetchTranscript(videoId);
       if (Array.isArray(items) && items.length > 0) {
         const text = items.map(it => String(it.text || '').trim()).filter(Boolean).join(' ');
-        if (text.length > 100) {
+        if (text.length > 80) {
           return { ok: true, source: 'youtube_transcript_free', text };
         }
       }
@@ -182,9 +175,9 @@ async function callAI(systemPrompt, userPrompt) {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 8192, responseMimeType: 'application/json' }
+            generationConfig: { temperature: 0.1, maxOutputTokens: 8192, responseMimeType: 'application/json' }
           }),
-          signal: AbortSignal.timeout(35000)
+          signal: AbortSignal.timeout(40000)
         });
         const data = await r.json().catch(() => ({}));
         if (r.ok) {
@@ -206,7 +199,7 @@ async function callAI(systemPrompt, userPrompt) {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
         body: JSON.stringify({
           model: 'llama-3.3-70b-versatile',
-          temperature: 0.2,
+          temperature: 0.1,
           max_tokens: 6144,
           response_format: { type: 'json_object' },
           messages: [
@@ -214,7 +207,7 @@ async function callAI(systemPrompt, userPrompt) {
             { role: 'user', content: userPrompt }
           ]
         }),
-        signal: AbortSignal.timeout(25000)
+        signal: AbortSignal.timeout(28000)
       });
       const data = await r.json().catch(() => ({}));
       if (r.ok && data.choices?.[0]?.message?.content) {
@@ -235,7 +228,7 @@ function normalizeAndShuffle(rawQuestions) {
   for (const item of (Array.isArray(rawQuestions) ? rawQuestions : [])) {
     if (!item || !item.q || !Array.isArray(item.options)) continue;
     const qText = String(item.q).trim();
-    const fp = qText.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60);
+    const fp = qText.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 65);
     if (!fp || seen.has(fp)) continue;
 
     const cleanOpts = [];
@@ -263,11 +256,11 @@ function normalizeAndShuffle(rawQuestions) {
       q: qText,
       options: opts,
       ans: newAns >= 0 ? newAns : 0,
-      topic: String(item.topic || 'Core Concept').trim(),
+      topic: String(item.topic || 'Lecture Question').trim(),
       diff: ['easy', 'medium', 'hard'].includes(String(item.diff || '').toLowerCase())
         ? String(item.diff).toLowerCase()
         : 'medium',
-      explain: String(item.explain || 'Based on lecture concepts.').trim()
+      explain: String(item.explain || 'As solved/taught in the video lecture.').trim()
     });
   }
   return out;
@@ -294,99 +287,131 @@ module.exports = async function handler(req, res) {
     }
   }
   body = body || {};
+  const action = String(body.action || 'init');
 
-  const mode = body.mode === 'practice' ? 'practice' : 'lecture';
-  const exam = String(body.exam || 'CUET UG').slice(0, 40);
-  const count = Math.min(30, Math.max(5, parseInt(body.count, 10) || 15));
-  const youtubeUrl = String(body.youtubeUrl || '').trim();
-  const manualTranscript = cleanSubtitles(body.manualTranscript || '');
-  const topicFallback = Boolean(body.topicFallback);
+  // STEP 1: Fetch FULL transcript & split into complete sequential chunks
+  if (action === 'init') {
+    const youtubeUrl = String(body.youtubeUrl || '').trim();
+    const manualTranscript = cleanSubtitles(body.manualTranscript || '');
+    let videoMeta = null;
+    let fullText = manualTranscript;
+    let transcriptSource = manualTranscript ? 'manual_input' : 'none';
 
-  let videoMeta = null;
-  let sourceText = manualTranscript;
-  let transcriptSource = manualTranscript ? 'manual_input' : 'none';
+    if (youtubeUrl) {
+      const vid = parseYouTubeVideoId(youtubeUrl);
+      if (!vid) {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({ error: 'INVALID_YOUTUBE_URL', message: 'Valid YouTube link daalo (youtu.be, watch, ya /live/).' }));
+      }
+      videoMeta = await fetchVideoMeta(vid);
 
-  if (youtubeUrl) {
-    const vid = parseYouTubeVideoId(youtubeUrl);
-    if (!vid) {
-      res.statusCode = 400;
-      return res.end(JSON.stringify({ error: 'INVALID_YOUTUBE_URL', message: 'Valid YouTube link daalo (youtu.be ya youtube.com).' }));
-    }
-    videoMeta = await fetchVideoMeta(vid);
-
-    if (!sourceText && !topicFallback) {
-      const auto = await fetchAutoTranscript(vid);
-      if (auto.ok) {
-        sourceText = auto.text;
-        transcriptSource = auto.source;
-      } else {
-        res.statusCode = 422;
-        return res.end(JSON.stringify({
-          error: 'TRANSCRIPT_UNAVAILABLE',
-          videoMeta,
-          message: 'Is video ke public captions auto-fetch nahi ho paaye. Aap transcript paste kar sakte hain ya video ke chapter/title se AI practice test bana sakte hain.'
-        }));
+      if (!fullText) {
+        const auto = await fetchAutoTranscript(vid);
+        if (auto.ok) {
+          fullText = auto.text;
+          transcriptSource = auto.source;
+        } else {
+          res.statusCode = 422;
+          return res.end(JSON.stringify({
+            error: 'TRANSCRIPT_UNAVAILABLE',
+            videoMeta,
+            message: 'Is video ke public captions auto-fetch nahi ho paaye. Strict video extraction ke liye transcript paste karo ya .txt/.srt file upload karo.'
+          }));
+        }
       }
     }
+
+    if (!fullText) {
+      res.statusCode = 400;
+      return res.end(JSON.stringify({ error: 'EMPTY_INPUT', message: 'YouTube link ya transcript daalo.' }));
+    }
+
+    const chunks = splitFullTranscriptIntoChunks(fullText, 12000, 350);
+    res.statusCode = 200;
+    return res.end(JSON.stringify({
+      videoMeta,
+      transcriptSource,
+      totalChars: fullText.length,
+      chunks
+    }));
   }
 
-  if (!sourceText && !topicFallback) {
-    res.statusCode = 400;
-    return res.end(JSON.stringify({ error: 'EMPTY_INPUT', message: 'YouTube link ya transcript daalo.' }));
+  // STEP 2: Strict extraction on a single chunk (Zero invented questions)
+  if (action === 'extract_chunk') {
+    const mode = body.mode === 'lecture' ? 'lecture' : 'practice';
+    const exam = String(body.exam || 'CUET UG').slice(0, 40);
+    const title = String(body.title || '').slice(0, 200);
+    const chunkText = String(body.chunkText || '').trim();
+    const chunkIndex = Number(body.chunkIndex) || 1;
+    const totalChunks = Number(body.totalChunks) || 1;
+
+    if (!chunkText) {
+      res.statusCode = 200;
+      return res.end(JSON.stringify({ subject: 'General', chapter: title || 'Lecture', keyFormulas: [], keyPoints: [], questions: [] }));
+    }
+
+    const strictRules = mode === 'practice'
+      ? [
+          'STRICT EXTRACTION MODE (ZERO INVENTED QUESTIONS):',
+          '1. Extract EVERY SINGLE question actually asked, dictated, or solved by the teacher in this transcript segment.',
+          '2. DO NOT invent, fabricate, or add ANY extra questions of your own that are NOT explicitly discussed in the transcript.',
+          '3. If this segment contains 0 questions (e.g., intro, motivation, or pure theory with no question), return "questions": [].',
+          '4. If this segment contains 8 questions, extract ALL 8 faithfully in clear English (translate Hinglish/Hindi accurately while preserving numbers, units, and exact meaning).',
+          '5. Preserve teacher options when spoken; if the teacher solved a direct question without reading all 4 options aloud, put the teacher\'s exact solved answer at index 0 and create 3 realistic distractors ONLY for the missing options—never invent a brand-new question.'
+        ].join(' ')
+      : [
+          'STRICT VIDEO-GROUNDED CONCEPT MODE (ZERO OUTSIDE QUESTIONS):',
+          '1. Convert ONLY the concepts, definitions, formulas, and solved numericals EXPLICITLY taught in this transcript segment into MCQs.',
+          '2. DO NOT add general-knowledge or outside-syllabus questions not spoken in this segment.',
+          '3. If this segment is just intro/chat/outro with no teachable concept, return "questions": [].',
+          '4. Extract every distinct exam-worthy concept taught in this segment—no artificial cap.'
+        ].join(' ');
+
+    const systemPrompt = [
+      'You are a strict lecture-to-CBT converter for Indian exams (CUET UG, NEET, JEE, CBSE).',
+      strictRules,
+      'Wrap math/physics formulas in LaTeX $...$ with JSON-escaped backslashes (\\\\frac, \\\\theta).',
+      'Always place the CORRECT option at index 0 ("ans": 0) — the server shuffles options.',
+      'Return ONLY valid JSON with exact schema:',
+      '{"subject":"Physics","chapter":"Chapter Name","keyFormulas":["formula"],"keyPoints":["point"],"questions":[{"q":"Question text","options":["Correct opt","Wrong 1","Wrong 2","Wrong 3"],"ans":0,"topic":"Topic name","diff":"medium","explain":"Short explanation from lecture"}]}'
+    ].join(' ');
+
+    const userPrompt = [
+      `Exam: ${exam}`,
+      title ? `Lecture Title: ${title}` : '',
+      `Transcript Segment ${chunkIndex} of ${totalChunks}:`,
+      chunkText
+    ].filter(Boolean).join('\n\n');
+
+    const ai = await callAI(systemPrompt, userPrompt);
+    if (!ai.ok) {
+      res.statusCode = ai.status || 502;
+      return res.end(JSON.stringify({ error: ai.code, message: ai.message }));
+    }
+
+    let parsed;
+    try {
+      const clean = ai.text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+      parsed = JSON.parse(clean);
+    } catch (_) {
+      res.statusCode = 502;
+      return res.end(JSON.stringify({ error: 'PARSE_ERROR', message: 'Chunk JSON parse failed.' }));
+    }
+
+    const questions = normalizeAndShuffle(parsed.questions);
+    res.statusCode = 200;
+    return res.end(JSON.stringify({
+      provider: ai.provider,
+      subject: String(parsed.subject || ''),
+      chapter: String(parsed.chapter || ''),
+      keyFormulas: Array.isArray(parsed.keyFormulas) ? parsed.keyFormulas.slice(0, 6) : [],
+      keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints.slice(0, 6) : [],
+      questions
+    }));
   }
 
-  const sampled = sourceText ? smartSampleTranscript(sourceText, 18000) : '';
-  const systemPrompt = [
-    'You are an expert Indian exam paper setter (CUET UG, NEET, JEE, CBSE).',
-    'Generate high-yield, unambiguous 4-option MCQs in English (even if transcript is Hinglish/Hindi).',
-    'Wrap math/physics formulas in LaTeX $...$ with JSON-escaped backslashes (\\\\frac, \\\\theta).',
-    'Put the CORRECT option at index 0 ("ans": 0) — the server will shuffle options.',
-    'Return ONLY valid JSON with exact schema:',
-    '{"subject":"Physics","chapter":"Chapter Name","keyFormulas":["formula 1","formula 2"],"keyPoints":["point 1","point 2"],"questions":[{"q":"Question text","options":["Correct opt","Wrong 1","Wrong 2","Wrong 3"],"ans":0,"topic":"Topic name","diff":"medium","explain":"Short 1-2 line explanation"}]}'
-  ].join(' ');
-
-  const userPrompt = topicFallback
-    ? `Exam: ${exam}\nMode: ${mode}\nGenerate ${count} exam-level MCQs based strictly on this topic/title (captions were unavailable): "${videoMeta?.title || body.customTopic || 'General Science'}".`
-    : [
-        `Exam: ${exam}`,
-        `Mode: ${mode === 'practice' ? 'Extract questions discussed in lecture + create similar practice variations' : 'Generate conceptual, formula-based, and numerical MCQs covering the whole lecture'}`,
-        `Target Question Count: ${count}`,
-        videoMeta?.title ? `Lecture Title: ${videoMeta.title}` : '',
-        `Transcript:\n${sampled}`
-      ].filter(Boolean).join('\n\n');
-
-  const ai = await callAI(systemPrompt, userPrompt);
-  if (!ai.ok) {
-    res.statusCode = ai.status || 502;
-    return res.end(JSON.stringify({ error: ai.code, message: ai.message }));
-  }
-
-  let parsed;
-  try {
-    const clean = ai.text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
-    parsed = JSON.parse(clean);
-  } catch (_) {
-    res.statusCode = 502;
-    return res.end(JSON.stringify({ error: 'PARSE_ERROR', message: 'AI response parse nahi hua. Ek baar aur try karo.' }));
-  }
-
-  const questions = normalizeAndShuffle(parsed.questions);
-  if (!questions.length) {
-    res.statusCode = 502;
-    return res.end(JSON.stringify({ error: 'NO_QUESTIONS', message: 'Questions generate nahi ho paaye. Dubara try karo.' }));
-  }
-
-  res.statusCode = 200;
-  return res.end(JSON.stringify({
-    videoMeta,
-    transcriptSource: topicFallback ? 'topic_fallback' : transcriptSource,
-    provider: ai.provider,
-    subject: String(parsed.subject || 'General'),
-    chapter: String(parsed.chapter || videoMeta?.title || 'Lecture Test'),
-    keyFormulas: Array.isArray(parsed.keyFormulas) ? parsed.keyFormulas.slice(0, 8) : [],
-    keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints.slice(0, 8) : [],
-    questions
-  }));
+  res.statusCode = 400;
+  return res.end(JSON.stringify({ error: 'UNKNOWN_ACTION', message: 'Invalid action.' }));
 };
 
 module.exports.config = { maxDuration: 60 };
