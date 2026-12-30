@@ -1,6 +1,9 @@
 {
   "name": "ambition-cbt-mode",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
-  "description": "Ambition CBT Mode - Firebase Edition"
+  "description": "Ambition CBT Mode - Firebase + 1-Click Lecture2CBT",
+  "dependencies": {
+    "youtube-transcript": "^1.2.1"
+  }
 }
