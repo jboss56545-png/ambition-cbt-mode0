@@ -1,9 +1,13 @@
 {
   "name": "ambition-cbt-mode",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "Ambition CBT Mode - Firebase + 1-Click Lecture2CBT",
+  "description": "ASVIRO CBT - Production Examination SaaS with Firebase Auth, Firestore, Super Admin & Lecture2CBT",
+  "scripts": {
+    "test": "node tests/lecture2cbt.test.js && node tests/security-and-api.test.js"
+  },
   "dependencies": {
+    "firebase-admin": "^12.7.0",
     "youtube-transcript": "^1.2.1"
   }
 }

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0,viewport-fit=cover">
+<meta name="theme-color" content="#060b18">
+<meta name="robots" content="noindex,nofollow">
+<title>ASVIRO CBT — Super Admin Console</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="https://ambition-cbt-v2.vercel.app/icon.png">
+<link rel="stylesheet" href="/super-admin.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- AUTH / ROUTE PROTECTION GATE -->
+<div id="adminGate" class="gate-wrap">
+  <div class="gate-card">
+    <div class="brand-lockup">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" role="img">
+          <path d="M20 3 37 33H29L20 17 11 33H3Z" fill="url(#saGrad)"/>
+          <path d="M20 22 26 33H14Z" fill="#060b18"/>
+          <defs>
+            <linearGradient id="saGrad" x1="4" y1="3" x2="36" y2="36">
+              <stop stop-color="#3b82f6"/>
+              <stop offset="0.55" stop-color="#06b6d4"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <div style="text-align:left;">
+        <div>ASVIRO <span style="font-weight:500;color:var(--muted);">CBT</span></div>
+        <div class="brand-sub">Super Admin Console</div>
+      </div>
+    </div>
+
+    <div id="gateLoading">
+      <h1 class="gate-title">Verifying Authorization</h1>
+      <p class="gate-desc">Checking your Google session and server-side Super Admin privileges…</p>
+      <div class="skeleton" style="height:44px;width:100%;margin-top:10px;"></div>
+    </div>
+
+    <div id="gateSignIn" class="hidden">
+      <h1 class="gate-title">Administrator Sign-In</h1>
+      <p class="gate-desc">Sign in with your authorized Google account. Access is verified strictly on the server.</p>
+      <button type="button" class="btn google" id="btnAdminGoogleLogin">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="width:20px;height:20px;">
+        Continue with Google
+      </button>
+      <div id="gateSignInErr" class="small" style="color:#fca5a5;margin-top:12px;font-weight:600;"></div>
+      <div style="margin-top:18px;">
+        <a href="/" class="small muted">← Return to Student / Teacher Login</a>
+      </div>
+    </div>
+
+    <div id="gateDenied" class="hidden">
+      <div style="font-size:38px;margin-top:12px;">🛡️</div>
+      <h1 class="gate-title">Access Denied</h1>
+      <p class="gate-desc" id="gateDeniedMsg">This Google account is not authorized to access the Super Admin Console.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="/" class="btn primary" style="text-decoration:none;">Go to Student / Teacher Portal</a>
+        <button type="button" class="btn" id="btnDeniedSignOut">Sign Out &amp; Switch Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTHORIZED SUPER ADMIN SHELL -->
+<div id="adminShell" class="app-shell hidden">
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Super Admin Navigation">
+    <div class="sidebar-head">
+      <div class="brand-lockup" style="font-size:16px;">
+        <span class="brand-icon" style="width:34px;height:34px;" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="img">
+            <path d="M20 3 37 33H29L20 17 11 33H3Z" fill="url(#saGrad2)"/>
+            <path d="M20 22 26 33H14Z" fill="#060b18"/>
+            <defs>
+              <linearGradient id="saGrad2" x1="4" y1="3" x2="36" y2="36">
+                <stop stop-color="#3b82f6"/>
+                <stop offset="0.55" stop-color="#06b6d4"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div>
+          <div>ASVIRO <span style="font-weight:500;color:var(--muted);">CBT</span></div>
+          <div class="brand-sub" style="font-size:10px;">Super Admin</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseSidebar" aria-label="Close Menu">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <button type="button" class="nav-item active" data-section="overview"><span class="nav-ic">📊</span>Overview</button>
+      <button type="button" class="nav-item" data-section="users"><span class="nav-ic">👥</span>User Management</button>
+      <button type="button" class="nav-item" data-section="institutes"><span class="nav-ic">🏛️</span>Institute Management</button>
+      <button type="button" class="nav-item" data-section="access-codes"><span class="nav-ic">🔑</span>Access Codes</button>
+      <button type="button" class="nav-item" data-section="exams"><span class="nav-ic">📝</span>Examination Management</button>
+      <button type="button" class="nav-item" data-section="analytics"><span class="nav-ic">📈</span>Results &amp; Analytics</button>
+      <button type="button" class="nav-item" data-section="health"><span class="nav-ic">🩺</span>System Health</button>
+      <button type="button" class="nav-item" data-section="error-logs"><span class="nav-ic">🚨</span>Error Logs</button>
+      <button type="button" class="nav-item" data-section="audit-logs"><span class="nav-ic">📜</span>Audit Logs</button>
+      <button type="button" class="nav-item" data-section="settings"><span class="nav-ic">⚙️</span>Settings</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a href="/" class="btn" style="width:100%;text-decoration:none;font-size:12.5px;">↗ Open CBT Portal</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btnMobileMenu" aria-label="Open Navigation">☰</button>
+        <h1 class="page-title" id="pageTitle">Overview</h1>
+      </div>
+
+      <div class="topbar-right">
+        <div class="global-search">
+          <span class="s-ic">🔍</span>
+          <input type="search" id="globalSearchInput" placeholder="Search users, codes, exams…">
+        </div>
+        <button type="button" class="icon-btn" id="btnRefreshSection" title="Refresh Section" aria-label="Refresh">🔄</button>
+        <button type="button" class="icon-btn" id="btnNotifications" title="Notifications" aria-label="Notifications">
+          🔔<span id="notifDot" class="notif-dot hidden"></span>
+        </button>
+        <div class="admin-pill" id="adminProfilePill">
+          <div class="admin-avatar" id="adminAvatar">SA</div>
+          <span class="admin-email" id="adminEmailLabel">Admin</span>
+        </div>
+        <button type="button" class="btn sm danger" id="btnAdminLogout">Logout</button>
+      </div>
+    </header>
+
+    <div id="notifPopover" class="notif-popover hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:13.5px;">Platform Notifications</strong>
+        <button type="button" class="btn sm" id="btnCloseNotif">✕</button>
+      </div>
+      <div id="notifList" class="small muted">Loading recent events…</div>
+    </div>
+
+    <main class="content" id="sectionContent"></main>
+  </div>
+</div>
+
+<!-- DYNAMIC MODAL CONTAINER -->
+<div id="modalRoot" class="modal-overlay hidden"></div>
+<div id="toastRoot" class="toast hidden"></div>
+
+<script type="module" src="/super-admin.js"></script>
+</body>
+</html>

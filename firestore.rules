@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasUserProfile() {
+      return isSignedIn() && exists(userPath());
+    }
+
+    function userData() {
+      return get(userPath()).data;
+    }
+
+    function isActiveUser() {
+      return hasUserProfile() && (!('status' in userData()) || userData().status != 'inactive');
+    }
+
+    function isTeacher() {
+      return isActiveUser() && userData().role == 'teacher';
+    }
+
+    function isStudent() {
+      return isActiveUser() && userData().role == 'student';
+    }
+
+    // Users: read own profile; update ONLY weakTopics and lastLogin.
+    // Prevents client-side role escalation, self-activation, or admin spoofing.
+    // New user creation happens strictly via /api/auth/redeem-code (Admin SDK).
+    match /users/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create: if false;
+      allow update: if isSignedIn()
+        && request.auth.uid == uid
+        && (!('status' in resource.data) || resource.data.status != 'inactive')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['weakTopics', 'lastLogin']);
+      allow delete: if false;
+    }
+
+    // Access Codes: strictly server-managed via Firebase Admin SDK (/api/auth/redeem-code & /api/admin/access-codes).
+    match /access_codes/{code} {
+      allow read, write: if false;
+    }
+
+    // Examinations (tests): active users can read published tests; teachers can create/manage their own tests.
+    match /tests/{testId} {
+      allow read: if isActiveUser() && (!('status' in resource.data) || resource.data.status != 'draft' || resource.data.teacherId == request.auth.uid);
+      allow create: if isTeacher() && request.resource.data.teacherId == request.auth.uid;
+      allow update, delete: if isTeacher() && resource.data.teacherId == request.auth.uid;
+    }
+
+    // Results: students can read/create their own results; teachers can read results for their tests.
+    // Historical result records are immutable from the client.
+    match /results/{resultId} {
+      allow read: if isActiveUser() && (
+        resource.data.studentId == request.auth.uid ||
+        resource.data.teacherId == request.auth.uid
+      );
+      allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Lecture2CBT Cloud Cache: preserved for authenticated active users.
+    match /lecture_cache/{cacheKey} {
+      allow read, create, update: if isActiveUser();
+      allow delete: if false;
+    }
+
+    // Super Admin & Platform Governance Collections: strictly server-side Admin SDK only.
+    match /institutes/{instituteId} {
+      allow read, write: if false;
+    }
+    match /audit_logs/{logId} {
+      allow read, write: if false;
+    }
+    match /error_logs/{logId} {
+      allow read, write: if false;
+    }
+    match /platform_settings/{docId} {
+      allow read, write: if false;
+    }
+
+    // Default deny for any unlisted collection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

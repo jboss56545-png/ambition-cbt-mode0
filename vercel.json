@@ -1,4 +1,11 @@
 {
+  "rewrites": [
+    { "source": "/super-admin", "destination": "/super-admin.html" },
+    { "source": "/super-admin/(.*)", "destination": "/super-admin.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/api/auth/:action", "destination": "/api/auth?action=:action" },
+    { "source": "/api/admin/:resource", "destination": "/api/admin?resource=:resource" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -11,7 +18,13 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/super-admin",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
       ]
     }
   ],

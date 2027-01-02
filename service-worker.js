@@ -1,9 +1,9 @@
 'use strict';
 
-const VERSION = 'v2.0.0-beta.1';
-const CACHE = 'ambition-' + VERSION;
+const VERSION = 'v4.0.0-asviro';
+const CACHE = 'asviro-cbt-' + VERSION;
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = ['/', '/login', '/index.html', '/manifest.json', OFFLINE_URL];
+const PRECACHE = ['/', '/index.html', '/manifest.json', OFFLINE_URL];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -34,9 +34,10 @@ self.addEventListener('fetch', function (e) {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
 
-  // Never cache API traffic — auth and AI responses must always be live.
+  // Never cache API traffic or Super Admin routes — auth and admin data must always be live.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/super-admin')) return;
 
   // Navigations: network-first so deploys are picked up immediately.
   if (req.mode === 'navigate') {

@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#060b18">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Asviro CBT Mode</title>
+<title>ASVIRO CBT — Intelligent Examination Platform</title>
 
 <meta name="google-site-verification" content="BPY__4U3V_3ojViyn2vqneUaRpdIJ2gAgIkAEyvUxdo" />
 
@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-:root{--bg:#0b0d12;--bg-2:#0f1219;--card:#161a24;--card-2:#1c2130;--border:#252b3a;--text:#e8ecf5;--muted:#8b95ad;--accent:#6366f1;--accent-2:#a855f7;--green:#22c55e;--red:#ef4444;--purple:#a855f7;--grey:#4b5563;--orange:#f59e0b;--radius:16px;--radius-sm:10px;--shadow:0 10px 34px rgba(0,0,0,.45);--shadow-sm:0 4px 14px rgba(15,23,42,.28);--tap:44px}
+:root{--bg:#060b18;--bg-2:#0a1224;--card:#0f192e;--card-2:#16233d;--border:#1e3054;--text:#eef4ff;--muted:#8da2c6;--accent:#3b82f6;--accent-2:#06b6d4;--violet:#8b5cf6;--green:#22c55e;--red:#ef4444;--purple:#a855f7;--grey:#4b5563;--orange:#f59e0b;--radius:16px;--radius-sm:10px;--shadow:0 18px 46px rgba(2,6,23,.58);--shadow-sm:0 6px 18px rgba(2,6,23,.34);--tap:44px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overscroll-behavior-y:none}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
@@ -30,7 +30,25 @@ a{color:var(--accent-2);text-decoration:none}
 .appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 18px}
 .appbar-title{font-weight:700;font-size:16px;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
-.ambition-brand{gap:10px;letter-spacing:-.02em}.ambition-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:var(--card-2);border:1px solid var(--border);flex-shrink:0}.ambition-mark svg{width:25px;height:25px;display:block}.brand-light{font-weight:500;color:var(--muted);letter-spacing:0}
+.ambition-brand,.asviro-brand{gap:10px;letter-spacing:-.02em}.ambition-mark,.asviro-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(6,182,212,.16));border:1px solid rgba(56,189,248,.34);flex-shrink:0;box-shadow:0 8px 24px rgba(6,182,212,.18)}.ambition-mark svg,.asviro-mark svg{width:24px;height:24px;display:block}.brand-light{font-weight:500;color:var(--muted);letter-spacing:0}
+#screen-auth{position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(circle at 14% 12%,rgba(59,130,246,.2),transparent 42%),radial-gradient(circle at 86% 18%,rgba(6,182,212,.16),transparent 38%),radial-gradient(circle at 60% 88%,rgba(139,92,246,.16),transparent 44%),var(--bg)}
+.auth-shell{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px;position:relative;z-index:2}
+.auth-card{width:100%;max-width:420px;background:rgba(13,22,42,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(56,189,248,.24);border-radius:22px;padding:28px 22px;box-shadow:0 24px 64px rgba(2,6,23,.65)}
+.auth-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc;background:rgba(6,182,212,.14);border:1px solid rgba(56,189,248,.28);margin-bottom:14px}
+.auth-heading{margin:0 0 8px;font-size:25px;font-weight:850;letter-spacing:-.02em;line-height:1.18;background:linear-gradient(120deg,#fff 20%,#7dd3fc 70%,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.auth-desc{margin:0 0 22px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.auth-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;margin-top:12px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);color:#bfdbfe}
+.auth-status.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.32);color:#bbf7d0}
+.auth-status.err{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fecaca}
+.auth-btn-google{width:100%;min-height:50px;border-radius:13px;background:#ffffff;color:#0f172a;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #e2e8f0;box-shadow:0 8px 24px rgba(15,23,42,.28);transition:transform .16s,box-shadow .16s,opacity .16s}
+.auth-btn-google:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(6,182,212,.22)}
+.auth-btn-google:active{transform:scale(.98)}
+.auth-btn-google:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.btn-spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(15,23,42,.2);border-top-color:#2563eb;animation:spin .75s linear infinite}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-foot{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.analysis-stat{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px}.analysis-stat .value{font-size:23px;font-weight:850;line-height:1.2}.analysis-stat .label{font-size:11px;color:var(--muted);margin-top:5px}
 .icon-btn{width:var(--tap);height:var(--tap);border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--border);font-size:17px;transition:.16s;flex-shrink:0}
 .icon-btn:active{transform:scale(.93)}
@@ -187,49 +205,82 @@ window.MathJax = {
 <body>
 
 <section id="screen-auth" class="screen active">
-  <div class="wrap" style="display:flex; flex-direction:column; justify-content:center; min-height:100vh; max-width:400px;">
-    <div class="logo asviro-brand" style="justify-content:center; margin-bottom:20px;">
-      <span class="asviro-mark" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><path d="M20 3 37 33H29L20 17 11 33H3Z" fill="url(#ambitionGrad)"/><path d="M20 22 26 33H14Z" fill="#0b0d12"/><defs><linearGradient id="ambitionGrad" x1="4" y1="3" x2="36" y2="36"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg></span><span>Ambition <span class="brand-light">CBT</span></span>
+  <div class="auth-shell">
+    <div class="logo asviro-brand" style="justify-content:center; margin-bottom:20px; font-size:19px;">
+      <span class="asviro-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" role="img">
+          <path d="M20 3 37 33H29L20 17 11 33H3Z" fill="url(#asviroLogoGrad)"/>
+          <path d="M20 22 26 33H14Z" fill="#060b18"/>
+          <defs>
+            <linearGradient id="asviroLogoGrad" x1="4" y1="3" x2="36" y2="36">
+              <stop stop-color="#3b82f6"/>
+              <stop offset="0.55" stop-color="#06b6d4"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span>ASVIRO <span class="brand-light">CBT</span></span>
     </div>
-    
-    <div class="card" id="authStep1">
-      <div class="vip-header">
-        <div class="vip-title">Welcome to Asviro CBT</div>
-        <p class="vip-sub">Enter your details and continue with Google.</p>
+
+    <div class="auth-card" id="authStep1">
+      <div style="text-align:center;">
+        <span class="auth-badge">⚡ Intelligent Examination Platform</span>
+        <h1 class="auth-heading">Welcome to ASVIRO CBT</h1>
+        <p class="auth-desc">Sign in with Google to access your Computer Based Tests, AI practice studio, and real-time analytics.</p>
       </div>
-      
-      <label class="small muted">Full Name</label>
-      <input type="text" id="authName" placeholder="Your Name">
-      
-      <label class="small muted">I am a</label>
+
+      <button type="button" class="auth-btn-google" id="btnGoogleLogin">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="width:20px;height:20px;">
+        <span id="btnGoogleLoginLabel">Continue with Google</span>
+      </button>
+
+      <div class="auth-divider"><span>New Student or Teacher? (Optional)</span></div>
+
+      <label class="small muted" for="authName">Full Name (for new accounts)</label>
+      <input type="text" id="authName" placeholder="Enter your full name" autocomplete="name">
+
+      <label class="small muted" for="authRole">Account Role</label>
       <select id="authRole">
         <option value="student">Student</option>
         <option value="teacher">Teacher</option>
       </select>
 
-      <button class="btn big google" id="btnGoogleLogin" style="margin-top:20px;">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 20px; margin-right: 8px;"> Continue with Google
-      </button>
-      <div id="authError1" style="color:var(--red); font-size:13px; margin-top:10px; text-align:center; font-weight:600;"></div>
+      <div id="authStatus1" class="auth-status hidden"></div>
+      <div id="authError1" class="auth-status err hidden"></div>
     </div>
 
-    <div class="card hidden" id="authStep2">
-      <div class="vip-header">
-        <div class="vip-icon">🔑</div>
-        <div class="vip-title">VIP Access Required</div>
-        <p class="vip-sub">ASVIRO is an intelligent learning platform. Enter your access code to unlock the dashboard.</p>
-        <div class="signed-in-badge">✔ Signed in as <span id="displayEmail" style="color:var(--text)">...</span></div>
+    <div class="auth-card hidden" id="authStep2">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="vip-icon" style="background:rgba(6,182,212,.14);border-color:rgba(56,189,248,.35);margin-bottom:12px;">🔑</div>
+        <h2 class="vip-title" style="margin-bottom:6px;">Complete Account Verification</h2>
+        <p class="vip-sub">Enter your institute access code to activate your Student or Teacher dashboard.</p>
+        <div class="signed-in-badge" style="margin-top:14px;">✔ Verified Google: <span id="displayEmail" style="color:var(--text)">...</span></div>
       </div>
-      
-      <label class="small muted" style="color:var(--accent);">Access Code</label>
-      <input type="text" id="authAccessCode" placeholder="e.g. ATT-XXXX or ATS-XXXX" style="border-color:var(--accent); font-weight:700; letter-spacing:1px;">
-      
-      <button class="btn primary big" id="btnVerifyCode" style="margin-top:10px;">Verify &amp; Login</button>
+
+      <label class="small muted" for="authNameStep2">Full Name</label>
+      <input type="text" id="authNameStep2" placeholder="Your Full Name" autocomplete="name">
+
+      <label class="small muted" for="authRoleStep2">Select Role</label>
+      <select id="authRoleStep2">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+
+      <label class="small muted" for="authAccessCode" style="color:var(--accent-2);font-weight:700;">Institute Access Code</label>
+      <input type="text" id="authAccessCode" placeholder="e.g. ATS-XXXX-XXXX or ATT-XXXX-XXXX" style="border-color:var(--accent-2); font-weight:700; letter-spacing:1px; text-transform:uppercase;">
+
+      <button type="button" class="btn primary big" id="btnVerifyCode" style="margin-top:8px;">Verify Code &amp; Activate</button>
+
+      <div id="authStatus2" class="auth-status hidden"></div>
+      <div id="authError2" class="auth-status err hidden"></div>
+
       <div style="text-align:center; margin-top:16px;">
-        <a href="#" id="btnBackToStep1" style="color:var(--muted); font-size:13.5px;">← Edit Details</a>
+        <a href="#" id="btnBackToStep1" style="color:var(--muted); font-size:13px;">← Sign out &amp; use another Google account</a>
       </div>
-      <div id="authError2" style="color:var(--red); font-size:13px; margin-top:10px; text-align:center; font-weight:600;"></div>
     </div>
+
+    <div class="auth-foot">Protected by Firebase Authentication &amp; Server-Verified Access Control</div>
   </div>
 </section>
 
@@ -521,94 +572,188 @@ function normalizeSubject(s) {
     return 'General';
 }
 
+function setAuthBanner(id, message, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!message) {
+    el.textContent = '';
+    el.classList.add('hidden');
+    return;
+  }
+  el.textContent = message;
+  el.className = 'auth-status' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+  el.classList.remove('hidden');
+}
+
+function setGoogleBtnLoading(loading, text) {
+  const btn = document.getElementById('btnGoogleLogin');
+  const lbl = document.getElementById('btnGoogleLoginLabel');
+  if (!btn || !lbl) return;
+  btn.disabled = loading;
+  lbl.innerHTML = loading
+    ? '<span class="btn-spinner"></span> ' + esc(text || 'Signing in…')
+    : 'Continue with Google';
+}
+
+async function verifySessionWithServer(user, eventType) {
+  const idToken = await user.getIdToken(true);
+  const res = await fetch('/api/auth/verify', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + idToken
+    },
+    body: JSON.stringify({ event: eventType || 'session_restore' })
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+let loginInProgress = false;
+
 document.getElementById('btnGoogleLogin').addEventListener('click', async () => {
   const name = document.getElementById('authName').value.trim();
   const role = document.getElementById('authRole').value;
-  const errDiv = document.getElementById('authError1');
-  
-  errDiv.textContent = '';
-  if(!name) { errDiv.textContent = "Please enter your name first."; return; }
+  setAuthBanner('authError1', '');
+  setAuthBanner('authStatus1', 'Opening Google Sign-In…');
+  setGoogleBtnLoading(true, 'Connecting to Google…');
 
   tempName = name;
   tempRole = role;
+  loginInProgress = true;
 
   const provider = new GoogleAuthProvider();
   try {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
     tempEmail = user.email;
-    
-    const docRef = doc(db, "users", user.uid);
-    const docSnap = await getDoc(docRef);
-    
-    if (!docSnap.exists()) {
-      document.getElementById('displayEmail').textContent = tempEmail;
-      document.getElementById('authStep1').classList.add('hidden');
-      document.getElementById('authStep2').classList.remove('hidden');
+    setAuthBanner('authStatus1', 'Verifying account authorization…');
+    setGoogleBtnLoading(true, 'Verifying account…');
+
+    const check = await verifySessionWithServer(user, 'login');
+    if (!check.ok) {
+      if (check.data && check.data.error === 'ACCOUNT_INACTIVE') {
+        await signOut(auth);
+        setAuthBanner('authStatus1', '');
+        setAuthBanner('authError1', check.data.message || 'Your account has been deactivated.', 'err');
+        setGoogleBtnLoading(false);
+        loginInProgress = false;
+        return;
+      }
+      throw new Error((check.data && check.data.message) || 'Verification failed. Please try again.');
     }
+
+    if (check.data.isSuperAdmin) {
+      setAuthBanner('authStatus1', '✔ Super Admin verified. Redirecting to console…', 'ok');
+      window.location.replace('/super-admin');
+      return;
+    }
+
+    if (check.data.registered && check.data.user) {
+      currentUser = user;
+      currentUserData = check.data.user;
+      document.getElementById('userNameDisplay').textContent = currentUserData.name || user.displayName || 'User';
+      isStudentPreview = false;
+      loadDashboards();
+      document.getElementById('screen-auth').classList.remove('active');
+      document.getElementById('mainApp').classList.remove('hidden');
+      renderHome();
+      setAuthBanner('authStatus1', '');
+      setGoogleBtnLoading(false);
+      loginInProgress = false;
+      return;
+    }
+
+    // New user: move to Step 2 for Access Code redemption
+    document.getElementById('displayEmail').textContent = tempEmail || user.email || '';
+    document.getElementById('authNameStep2').value = tempName || user.displayName || '';
+    document.getElementById('authRoleStep2').value = tempRole || 'student';
+    document.getElementById('authStep1').classList.add('hidden');
+    document.getElementById('authStep2').classList.remove('hidden');
+    setAuthBanner('authStatus1', '');
+    setGoogleBtnLoading(false);
+    loginInProgress = false;
   } catch (error) {
-    errDiv.textContent = "Google Login Failed. Try again or use manual login.";
+    loginInProgress = false;
+    setGoogleBtnLoading(false);
+    setAuthBanner('authStatus1', '');
+    const msg = (error && error.code === 'auth/popup-closed-by-user')
+      ? 'Google sign-in popup was closed. Please try again.'
+      : (error && error.message) || 'Google Sign-In failed. Please try again.';
+    setAuthBanner('authError1', msg, 'err');
     console.error(error);
   }
 });
 
-document.getElementById('btnBackToStep1').addEventListener('click', (e) => {
+document.getElementById('btnBackToStep1').addEventListener('click', async (e) => {
   e.preventDefault();
+  try { await signOut(auth); } catch (_) {}
   document.getElementById('authStep2').classList.add('hidden');
   document.getElementById('authStep1').classList.remove('hidden');
-  document.getElementById('authError2').textContent = '';
+  setAuthBanner('authError2', '');
+  setAuthBanner('authStatus2', '');
 });
 
 document.getElementById('btnVerifyCode').addEventListener('click', async () => {
   const code = document.getElementById('authAccessCode').value.trim().toUpperCase();
-  const errDiv = document.getElementById('authError2');
-  
-  errDiv.textContent = '';
-  if(!code) { errDiv.textContent = "Please enter access code."; return; }
+  const fullName = document.getElementById('authNameStep2').value.trim();
+  const selectedRole = document.getElementById('authRoleStep2').value;
+
+  setAuthBanner('authError2', '');
+  setAuthBanner('authStatus2', '');
+  if (!fullName || fullName.length < 2) {
+    setAuthBanner('authError2', 'Please enter your full name.', 'err');
+    return;
+  }
+  if (!code) {
+    setAuthBanner('authError2', 'Please enter your institute access code.', 'err');
+    return;
+  }
 
   const btn = document.getElementById('btnVerifyCode');
   btn.disabled = true;
-  btn.textContent = 'Verifying...';
+  btn.textContent = 'Verifying on server…';
+  setAuthBanner('authStatus2', 'Validating access code securely…');
 
   try {
-    const docRef = doc(db, "access_codes", code);
-    const docSnap = await getDoc(docRef);
-
-    if (!docSnap.exists()) throw new Error("Invalid Access Code.");
-    
-    let firestoreRole = '';
-    if (code.startsWith('ATT')) firestoreRole = 'teacher';
-    else if (code.startsWith('ATS')) firestoreRole = 'student';
-    else throw new Error("Invalid Code Format. Code must start with ATT or ATS.");
-
-    if (firestoreRole !== tempRole) {
-       throw new Error(`This is a ${firestoreRole.toUpperCase()} code, but you selected ${tempRole.toUpperCase()}.`);
-    }
-
     const user = auth.currentUser;
-    if (!user) throw new Error("Session expired. Please login with Google again.");
+    if (!user) throw new Error('Session expired. Please sign in with Google again.');
 
-    await setDoc(doc(db, "users", user.uid), {
-      name: tempName, email: tempEmail, role: firestoreRole, lastLogin: serverTimestamp()
-    }, { merge: true });
+    const idToken = await user.getIdToken(true);
+    const res = await fetch('/api/auth/redeem-code', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + idToken
+      },
+      body: JSON.stringify({
+        code: code,
+        name: fullName,
+        role: selectedRole
+      })
+    });
 
-    await updateDoc(doc(db, "access_codes", code), { used: true, usedByEmail: tempEmail });
-
-    const updatedDocSnap = await getDoc(doc(db, "users", user.uid));
-    if (updatedDocSnap.exists()) {
-        currentUserData = updatedDocSnap.data();
-        document.getElementById('userNameDisplay').textContent = currentUserData.name;
-        isStudentPreview = false;
-        loadDashboards();
-        document.getElementById('screen-auth').classList.remove('active');
-        document.getElementById('mainApp').classList.remove('hidden');
-        renderHome();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.message || 'Invalid or expired access code.');
     }
 
-  } catch (err) {
-    errDiv.textContent = err.message;
+    currentUser = user;
+    currentUserData = data.user;
+    document.getElementById('userNameDisplay').textContent = currentUserData.name;
+    isStudentPreview = false;
+    loadDashboards();
+    document.getElementById('screen-auth').classList.remove('active');
+    document.getElementById('mainApp').classList.remove('hidden');
+    renderHome();
+    setAuthBanner('authStatus2', '');
     btn.disabled = false;
-    btn.textContent = 'Verify & Login';
+    btn.textContent = 'Verify Code & Activate';
+  } catch (err) {
+    setAuthBanner('authStatus2', '');
+    setAuthBanner('authError2', err.message || 'Could not verify access code.', 'err');
+    btn.disabled = false;
+    btn.textContent = 'Verify Code & Activate';
   }
 });
 
@@ -619,7 +764,7 @@ function loadDashboards() {
     document.getElementById('studentDashboard').classList.add('hidden');
     document.getElementById('teacherDashboard').classList.add('hidden');
     document.getElementById('previewBanner').classList.add('hidden');
-    
+
     if (currentUserData.role === 'student' || isStudentPreview) {
         document.getElementById('studentDashboard').classList.remove('hidden');
         if (currentUserData.role === 'teacher') {
@@ -637,24 +782,64 @@ function loadDashboards() {
 }
 
 onAuthStateChanged(auth, async (user) => {
+    if (loginInProgress) return;
     if (user) {
         currentUser = user;
-        const docRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(docRef);
-        
-        if (docSnap.exists()) {
-            currentUserData = docSnap.data();
-            document.getElementById('userNameDisplay').textContent = currentUserData.name;
-            isStudentPreview = false;
-            loadDashboards();
-            document.getElementById('screen-auth').classList.remove('active');
-            document.getElementById('mainApp').classList.remove('hidden');
-            renderHome();
-        } else {
-            if (!tempEmail) tempEmail = user.email;
-            document.getElementById('displayEmail').textContent = tempEmail;
-            document.getElementById('authStep1').classList.add('hidden');
-            document.getElementById('authStep2').classList.remove('hidden');
+        setAuthBanner('authStatus1', 'Restoring session & verifying account…');
+        try {
+            const check = await verifySessionWithServer(user, 'session_restore');
+            if (!check.ok) {
+                if (check.data && check.data.error === 'ACCOUNT_INACTIVE') {
+                    await signOut(auth);
+                    setAuthBanner('authStatus1', '');
+                    setAuthBanner('authError1', check.data.message || 'Your account has been deactivated.', 'err');
+                    return;
+                }
+                // Fallback to Firestore read for non-admin sessions if server check temporarily fails
+                const docSnap = await getDoc(doc(db, "users", user.uid));
+                if (docSnap.exists() && docSnap.data().status !== 'inactive') {
+                    currentUserData = docSnap.data();
+                    document.getElementById('userNameDisplay').textContent = currentUserData.name;
+                    isStudentPreview = false;
+                    loadDashboards();
+                    document.getElementById('screen-auth').classList.remove('active');
+                    document.getElementById('mainApp').classList.remove('hidden');
+                    renderHome();
+                    setAuthBanner('authStatus1', '');
+                    return;
+                }
+                setAuthBanner('authStatus1', '');
+                return;
+            }
+
+            if (check.data.isSuperAdmin) {
+                setAuthBanner('authStatus1', '✔ Super Admin verified. Redirecting…', 'ok');
+                window.location.replace('/super-admin');
+                return;
+            }
+
+            if (check.data.registered && check.data.user) {
+                currentUserData = check.data.user;
+                document.getElementById('userNameDisplay').textContent = currentUserData.name;
+                isStudentPreview = false;
+                loadDashboards();
+                document.getElementById('screen-auth').classList.remove('active');
+                document.getElementById('mainApp').classList.remove('hidden');
+                renderHome();
+                setAuthBanner('authStatus1', '');
+            } else {
+                tempEmail = user.email;
+                document.getElementById('displayEmail').textContent = tempEmail || '';
+                document.getElementById('authNameStep2').value = tempName || user.displayName || '';
+                document.getElementById('authRoleStep2').value = tempRole || 'student';
+                document.getElementById('authStep1').classList.add('hidden');
+                document.getElementById('authStep2').classList.remove('hidden');
+                setAuthBanner('authStatus1', '');
+            }
+        } catch (err) {
+            console.error('Session verify error:', err);
+            setAuthBanner('authStatus1', '');
+            setAuthBanner('authError1', 'Could not verify session. Please sign in again.', 'err');
         }
     } else {
         currentUser = null; currentUserData = null;
@@ -665,9 +850,11 @@ onAuthStateChanged(auth, async (user) => {
         document.getElementById('authAccessCode').value = '';
         document.getElementById('authName').value = '';
         document.getElementById('btnVerifyCode').disabled = false;
-        document.getElementById('btnVerifyCode').textContent = 'Verify & Login';
-        document.getElementById('authError1').textContent = '';
-        document.getElementById('authError2').textContent = '';
+        document.getElementById('btnVerifyCode').textContent = 'Verify Code & Activate';
+        setGoogleBtnLoading(false);
+        setAuthBanner('authStatus1', '');
+        setAuthBanner('authError2', '');
+        setAuthBanner('authStatus2', '');
     }
 });
 
@@ -685,7 +872,7 @@ async function updateTeacherBadge() {
         const completedIds = new Set();
         resultsSnap.forEach(d => { if (d.data().testId) completedIds.add(d.data().testId); });
         let pendingCount = 0;
-        testsSnap.forEach(d => { if (!completedIds.has(d.id)) pendingCount++; });
+        testsSnap.forEach(d => { if (d.data().status !== "draft" && !completedIds.has(d.id)) pendingCount++; });
         const badge = document.getElementById('teacherPendingBadge');
         if (!badge) return;
         if (pendingCount > 0) {
@@ -714,7 +901,7 @@ async function openTeacherTests() {
     try {
         const testsSnap = await getDocs(query(collection(db, "tests"), where("assignedTo", "==", "all")));
         const testsList = [];
-        testsSnap.forEach(d => testsList.push({ id: d.id, ...d.data() }));
+        testsSnap.forEach(d => { const td = d.data(); if (td.status !== "draft") testsList.push({ id: d.id, ...td }); });
         testsList.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
         
         const resultsSnap = await getDocs(query(collection(db, "results"), where("studentId", "==", currentUser.uid)));
@@ -1103,6 +1290,9 @@ async function saveTeacherTest(questions, testName, subjectName, customTimeLimit
             teacherName: currentUserData.name,
             teacherId: currentUser.uid,
             assignedTo: 'all',
+            status: 'published',
+            instituteId: (currentUserData && currentUserData.instituteId) || null,
+            instituteName: (currentUserData && currentUserData.instituteName) || null,
             timeLimit: customTimeLimit || state.timerMins || 15,
             timestamp: serverTimestamp()
         });
@@ -1343,7 +1533,9 @@ async function submitTest(){
           await addDoc(collection(db, "results"), {
               studentId: currentUser.uid, studentName: currentUserData.name,
               testName: T.name, testId: T.testId, teacherId: T.teacherId, 
-              type: testType, score: score, pct: pct, correct: correct, wrong: wrong,
+              type: testType, subject: normalizeSubject(T.subject),
+              instituteId: (currentUserData && currentUserData.instituteId) || null,
+              score: score, pct: pct, correct: correct, wrong: wrong, skipped: skipped, elapsed: T.elapsed,
               timestamp: serverTimestamp()
           });
       } catch(e) { console.error("Error saving result:", e); }
@@ -1544,6 +1736,7 @@ function wireEvents(){
 
 wireEvents();
 IDB.open().catch(function(){});
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/service-worker.js').catch(function(){}); }
 </script>
 </body>
 </html>
