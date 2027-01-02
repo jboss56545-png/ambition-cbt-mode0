@@ -597,7 +597,7 @@ function setGoogleBtnLoading(loading, text) {
 
 async function verifySessionWithServer(user, eventType) {
   const idToken = await user.getIdToken(true);
-  const res = await fetch('/api/auth/verify', {
+  const res = await fetch('/api/auth?action=verify', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -640,7 +640,7 @@ document.getElementById('btnGoogleLogin').addEventListener('click', async () => 
         loginInProgress = false;
         return;
       }
-      throw new Error((check.data && check.data.message) || 'Verification failed. Please try again.');
+      throw new Error((check.data && check.data.message) || ('Server verification error (HTTP ' + check.status + '). Please check Vercel deployment & logs.'));
     }
 
     if (check.data.isSuperAdmin) {
@@ -720,7 +720,7 @@ document.getElementById('btnVerifyCode').addEventListener('click', async () => {
     if (!user) throw new Error('Session expired. Please sign in with Google again.');
 
     const idToken = await user.getIdToken(true);
-    const res = await fetch('/api/auth/redeem-code', {
+    const res = await fetch('/api/auth?action=redeem-code', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
